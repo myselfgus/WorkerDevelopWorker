@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .zona { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+      .pasta { fill: #ecfdf5; stroke: #047857; stroke-width: 1.3; }
+      .rec { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.2; }
+      .titulo { fill: #0f172a; font-size: 15px; font-weight: 700; }
+      .mono { fill: #0f172a; font-family: "JetBrains Mono", Menlo, monospace; font-size: 13px; font-weight: 600; }
+      .s { fill: #475569; font-size: 12px; }
+      .z { fill: #64748b; font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+      .l { stroke: #475569; stroke-width: 1.4; fill: none; marker-end: url(#seta); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1100" height="560" fill="#ffffff"/>
+
+  <rect class="zona" x="20" y="20" width="700" height="520" rx="10"/>
+  <text class="z" x="36" y="46">COMPUTADOR DO PROJETO · container wdw-&lt;slug&gt; (SandboxV1, standard-4)</text>
+  <text class="s" x="36" y="66">Liga na primeira operação, desliga depois de 30 min sem uso. As chaves entram só no ambiente de cada comando.</text>
+
+  <rect class="pasta" x="40" y="90" width="320" height="72" rx="8"/>
+  <text class="mono" x="56" y="116">/workspace/&lt;slug&gt;</text>
+  <text class="s" x="56" y="136">clone de main do Artifacts</text>
+  <text class="s" x="56" y="152">comandos sem run rodam aqui</text>
+
+  <rect class="pasta" x="380" y="90" width="320" height="72" rx="8"/>
+  <text class="mono" x="396" y="116">/workspace/runs/&lt;runId&gt;</text>
+  <text class="s" x="396" y="136">worktree do branch run/&lt;runId&gt;</text>
+  <text class="s" x="396" y="152">onde o agente do projeto trabalha</text>
+
+  <rect class="pasta" x="40" y="182" width="320" height="72" rx="8"/>
+  <text class="mono" x="56" y="208">/workspace/agents/&lt;id&gt;</text>
+  <text class="s" x="56" y="228">worktree de cada subagente</text>
+  <text class="s" x="56" y="244">branch agent/&lt;id&gt;, integrado no run</text>
+
+  <rect class="pasta" x="380" y="182" width="320" height="72" rx="8"/>
+  <text class="mono" x="396" y="208">/workspace/opencode</text>
+  <text class="s" x="396" y="228">branch opencode, servidor na porta 4096</text>
+  <text class="s" x="396" y="244">aberto pelo DWD</text>
+
+  <rect class="pasta" x="40" y="274" width="660" height="88" rx="8"/>
+  <text class="mono" x="56" y="300">/mnt/project</text>
+  <text class="s" x="56" y="320">R2 wdw-workspaces, prefixo projects/&lt;slug&gt;/, montado em leitura e escrita quando o container liga.</text>
+  <text class="s" x="56" y="338">É por aqui que o computador sobe com o projeto inteiro. source/current é a cópia de main,</text>
+  <text class="s" x="56" y="354">atualizada a cada integração.</text>
+
+  <rect class="zona" x="40" y="382" width="660" height="140" rx="8"/>
+  <text class="titulo" x="56" y="408">Ferramentas da imagem wdw-sandbox</text>
+  <text class="s" x="56" y="432">git, git-lfs, gh, jq, ripgrep, fd, rsync, sqlite3, build-essential, Python 3, uv, Bun, Node 24</text>
+  <text class="s" x="56" y="452">wrangler, cf, Firebase CLI, Google Cloud CLI (gcloud)</text>
+  <text class="s" x="56" y="472">Claude Code, Antigravity CLI (agy), OpenCode, Google ADK, FastMCP, adaptador ACP do Claude</text>
+  <text class="s" x="56" y="492">bibliotecas de MCP, A2A, ACP e Gemini em /opt/agent-libs; skills do Claude em ~/.claude/skills</text>
+  <text class="s" x="56" y="512">wrangler com a chave global da conta Cloudflare (passada em cada comando)</text>
+
+  <rect class="zona" x="750" y="20" width="330" height="520" rx="10"/>
+  <text class="z" x="766" y="46">PARA ONDE VAI</text>
+  <rect class="rec" x="770" y="90" width="290" height="72" rx="8"/>
+  <text class="titulo" x="786" y="116">Artifacts myselfgus/&lt;slug&gt;</text>
+  <text class="s" x="786" y="136">commit e push de cada alteração</text>
+  <text class="s" x="786" y="152">(branch do run ou do subagente)</text>
+  <rect class="rec" x="770" y="182" width="290" height="72" rx="8"/>
+  <text class="titulo" x="786" y="208">GitHub myselfgus/&lt;slug&gt;</text>
+  <text class="s" x="786" y="228">espelho de main, empurrado</text>
+  <text class="s" x="786" y="244">na integração</text>
+  <rect class="rec" x="770" y="274" width="290" height="88" rx="8"/>
+  <text class="titulo" x="786" y="300">R2 wdw-workspaces</text>
+  <text class="s" x="786" y="320">main copiado para</text>
+  <text class="s" x="786" y="336">projects/&lt;slug&gt;/source/current</text>
+  <text class="s" x="786" y="352">na integração</text>
+  <rect class="rec" x="770" y="382" width="290" height="72" rx="8"/>
+  <text class="titulo" x="786" y="408">Worker do projeto</text>
+  <text class="s" x="786" y="428">Workers Builds no push em main, ou</text>
+  <text class="s" x="786" y="444">wrangler deploy no computador</text>
+
+  <path class="l" d="M720,126 L768,126"/>
+  <path class="l" d="M720,218 L768,218"/>
+  <path class="l" d="M720,318 L768,318"/>
+  <path class="l" d="M720,418 L768,418"/>
+</svg>

@@ -1,0 +1,172 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wdw",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Produção é publicada minificada; keep_names preserva os nomes de classe/função (Agents SDK).
+  "minify": true,
+  "keep_names": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true },
+    "issue_detection": { "enabled": true }
+  },
+  "vars": {
+    "WDW_NAME": "WorkerDeveloper",
+    "WDW_VERSION": "0.1.0",
+    "WORKER_URL": "https://wdw.exemplo.dev",
+    "WDW_WORKSPACE_BUCKET": "wdw-workspaces",
+    "WDW_AGENT_MEMORY_NAMESPACE": "workerdeveloper",
+    // A2A para o Gemini Enterprise (app "Gemini Enterprise Voither", projeto Google gen-lang-client-0826796855):
+    // cliente OAuth "WDW A2A (Gemini Enterprise)" e quem pode usar.
+    "A2A_GOOGLE_CLIENT_ID": "1040211361176-r4t15b7la0uu90d7qfjuempqfh9sqnhb.apps.googleusercontent.com",
+    "A2A_EMAILS": "gms@exemplo.org",
+    // App OIDC "ES/ID" no Cloudflare Access (dashboard): o WDW é cliente OIDC dele.
+    "ACCESS_AUTH_BASE": "https://voither.cloudflareaccess.com/cdn-cgi/access/sso/oidc/4998bbf954cfa3b01b363f77a618f7124aa0559cc0838cce2a5e0bf239961d0c",
+    "ACCESS_CLIENT_ID": "definido-na-implantacao",
+    "CLOUDFLARE_ACCOUNT_ID": "definido-na-implantacao",
+    // Projeto do Vertex AI coberto pela credencial BYOK google-vertex-ai do gateway voither.
+    "VERTEX_PROJECT_ID": "gen-lang-client-0826796855"
+  },
+  // TNT: fábrica de agentes da conta. O WDW é operador no TNT (cria agentes para os Workers dos projetos e os associa).
+  "services": [{ "binding": "TNT", "service": "tnt", "entrypoint": "TntRpc", "props": { "quem": "wdw" } }],
+  "routes": [{ "pattern": "wdw.exemplo.dev", "custom_domain": true }],
+  "worker_loaders": [
+    { "binding": "LOADER" }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "browser": {
+    "binding": "BROWSER"
+  },
+  "agent_memory": [
+    {
+      "binding": "MEMORY",
+      "namespace": "workerdeveloper"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "WORKSPACES",
+      "bucket_name": "wdw-workspaces"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "CONTROL",
+      "database_name": "wdw-control",
+      "database_id": "b25bbd64-920c-4378-801d-216d3c693e23"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "091ee5131783476dac971e5a2797e7c7"
+    },
+    {
+      // Estado do @cloudflare/workers-oauth-provider (clientes, grants, tokens) e pedidos MCP pendentes.
+      "binding": "OAUTH_KV",
+      "id": "86fd70beae624671bdd5ca6fcbdea94c"
+    }
+  ],
+  // Worker secret fora do wrangler: GITHUB_TOKEN (wrangler secret put GITHUB_TOKEN).
+  "secrets_store_secrets": [
+    { "binding": "ACCESS_CLIENT_SECRET", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "ACCESS_CLIENT_SECRET_INBOX" },
+    { "binding": "CF_GLOBAL_API_EMAIL", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "CF_GLOBAL_API_EMAIL" },
+    { "binding": "CF_GLOBAL_API_KEY", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "CF_GLOBAL_API_KEY" },
+    { "binding": "CLOUDFLARE_API_TOKEN", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "CLOUDFLARE_API_TOKEN" },
+    { "binding": "ANTHROPIC_API_KEY", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "ANTHROPIC_API_KEY" },
+    { "binding": "GEMINI_API_KEY", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "GEMINI_API_KEY" },
+    { "binding": "GCP_SERVICE_ACCOUNT", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "GCP_SERVICE_ACCOUNT" },
+    { "binding": "CF_AIG_TOKEN", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "CF_AIG_TOKEN" },
+    { "binding": "R2_ACCESS_KEY_ID", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "R2_ACCESS_KEY_ID" },
+    { "binding": "R2_SECRET_ACCESS_KEY", "store_id": "ceac8411b530490b9b473ad7de81f45b", "secret_name": "R2_SECRET_ACCESS_KEY" }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "wdw-jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "wdw-jobs",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "wdw-jobs-dlq"
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "wdw-development",
+      "binding": "WDW_WORKFLOW",
+      "class_name": "DevelopmentWorkflow"
+    }
+  ],
+  // Sandbox SDK 1.0: o Durable Object Sandbox inicia o próprio container (scheduling policy durable_object).
+  // A imagem (Dockerfile deste repositório) é publicada em registry.cloudflare.com e referenciada por digest.
+  "containers": [
+    {
+      "name": "wdw-sandbox",
+      "class_name": "SandboxV1",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "sandbox": { "image": "registry.cloudflare.com/definido-na-implantacao/wdw-sandbox@sha256:b76c3bcb00002852f834c2eccd931dd821a4bb75b8448f5efc7767ff13d2df2f" }
+      }
+    }
+  ],
+  // Um repositório Artifacts por projeto do WDW.
+  "artifacts": [{ "binding": "ARTIFACTS", "namespace": "myselfgus" }],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WorkerDeveloperOrchestrator",
+        "class_name": "WorkerDeveloperOrchestrator"
+      },
+      {
+        "name": "WorkerProjectAgent",
+        "class_name": "WorkerProjectAgent"
+      },
+      {
+        // Classe nova com namespace próprio (um namespace só se liga a uma aplicação de container).
+        "name": "SANDBOX",
+        "class_name": "SandboxV1"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "WorkerDeveloperOrchestrator",
+        "WorkerProjectAgent",
+        "WorkerSpecialistAgent",
+        "Sandbox"
+      ]
+    },
+    {
+      // Sandbox SDK 1.0: classe nova com container durable_object; a classe 0.x sai.
+      "tag": "v2",
+      "new_sqlite_classes": ["SandboxV1"]
+    },
+    {
+      // Remove a classe 0.x (não há mais binding apontando para ela).
+      "tag": "v3",
+      "deleted_classes": ["Sandbox"]
+    },
+    {
+      // Os subagentes passam a ser facets do WorkerProjectAgent (agent tools), sem namespace próprio.
+      "tag": "v4",
+      "deleted_classes": ["WorkerSpecialistAgent"]
+    }
+  ]
+}

@@ -1,4 +1,11 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/voither-fina-escuro.svg">
+    <img src="docs/marca/voither-fina.svg" alt="Voither" width="240">
+  </picture>
+</p>
+
+<p align="center">
   <img src="docs/marca/wdw.png" alt="WDW" width="520">
 </p>
 
@@ -15,12 +22,13 @@
 
 O **WDW** é um worker que desenvolve workers. Cada projeto tem o seu **repositório git**, um **agente de desenvolvimento** que conhece o projeto, **subagentes** especialistas e um **computador Linux próprio**, com as ferramentas de trabalho instaladas. Quem pede escreve em linguagem comum; um assistente transforma o pedido em tarefa; o agente do projeto executa no computador, com git de verdade, testes de verdade e publicação de verdade.
 
-Todos os serviços desta plataforma são escritos e mantidos aqui: Ambiance, Praticien, Usager, Semiolex, WTM, WSM, WSK, WMM, Apotheca e os demais. Não existe cópia local do código em nenhuma máquina pessoal. A fonte oficial de cada projeto é o seu repositório, e o trabalho acontece no computador do projeto.
+Todos os serviços desta plataforma são escritos e mantidos aqui: Ambiance, Praticien, Utente, Sema, WTM, WSM, WSK, WMM, Apotheca e os demais. Não existe cópia local do código em nenhuma máquina pessoal. A fonte oficial de cada projeto é o seu repositório, e o trabalho acontece no computador do projeto.
 
 O que o WDW guarda é o **estado de desenvolvimento**: projetos, fonte, runs, computadores, agentes, modelos, memória e publicação.
 
 ## Sumário
 
+- [Na Voither](#na-voither)
 - [Como se trabalha](#como-se-trabalha)
 - [Arquitetura](#arquitetura)
 - [Projetos e fonte](#projetos-e-fonte)
@@ -37,10 +45,42 @@ O que o WDW guarda é o **estado de desenvolvimento**: projetos, fonte, runs, co
 - [API e RPC](#api-e-rpc)
 - [Entrada e credenciais](#entrada-e-credenciais)
 - [Decisões registradas](#decisões-registradas)
+- [Recursos e dados](#recursos-e-dados)
 - [Tecnologia](#tecnologia)
+- [Comandos](#comandos)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Testes](#testes)
+- [Sobre esta cópia pública](#sobre-esta-cópia-pública)
 - [Autoria](#autoria)
+
+## Na Voither
+
+A **Voither** é a plataforma. Cada módulo dela tem um nome, um ícone e uma cor. Este repositório (Worker `wdw`) é infraestrutura comum aos módulos.
+
+| | Módulo | Papel | Cor | Código público |
+|---|---|---|---|---|
+| <img src="docs/marca/praticien.svg" alt="" height="22"> | Voither Praticien | médico | esmeralda `#00764F` | [StagePraticien](https://github.com/myselfgus/StagePraticien) |
+| <img src="docs/marca/utente.svg" alt="" height="22"> | Voither Utente | paciente | safira `#3A58C3` | [WorkerPatientAgent](https://github.com/myselfgus/WorkerPatientAgent) |
+| <img src="docs/marca/kalender.svg" alt="" height="22"> | Voither Kalender | agenda | água-marinha `#008399` | [StageSchedular](https://github.com/myselfgus/StageSchedular) |
+| <img src="docs/marca/ambiance.svg" alt="" height="22"> | Voither Ambiance | consulta | rubi `#AF283D` | [StageAmbiance](https://github.com/myselfgus/StageAmbiance), [WorkerScribeMeetings](https://github.com/myselfgus/WorkerScribeMeetings) |
+| <img src="docs/marca/sema.svg" alt="" height="22"> | Voither Sema | linguagem | ametista `#7945AB` | [StageSemiolex](https://github.com/myselfgus/StageSemiolex) |
+| <img src="docs/marca/apotheca.svg" alt="" height="22"> | Voither Apotheca | prescrição | topázio `#AB7306` | [apotheca](https://github.com/myselfgus/apotheca) |
+| <img src="docs/marca/ward.svg" alt="" height="22"> | Voither Ward | gestão | cornalina `#B64E10` | — |
+| <img src="docs/marca/polypress.svg" alt="" height="22"> | Voither Polypress | mídia | turmalina `#A8347F` | [WorkerMultimodalMedia](https://github.com/myselfgus/WorkerMultimodalMedia) |
+
+Infraestrutura comum aos módulos: [WorkerDevelopWorker](https://github.com/myselfgus/WorkerDevelopWorker), [UsersAccessEntrance](https://github.com/myselfgus/UsersAccessEntrance), [TrainingNewTrainees](https://github.com/myselfgus/TrainingNewTrainees), [LinguisticClinicalCorpus](https://github.com/myselfgus/LinguisticClinicalCorpus), [StageRTT](https://github.com/myselfgus/StageRTT), [StageMCP](https://github.com/myselfgus/StageMCP).
+
+### Com quem este serviço conversa
+
+```mermaid
+flowchart LR
+  n_wdw(["WDW<br/>wdw"])
+  n_tnt["TNT<br/>tnt"]
+  n_wdw -->|"TntRpc"| n_tnt
+  style n_wdw stroke-width:4px
+```
+
+As setas vêm das ligações de serviço declaradas no `wrangler.jsonc` deste repositório e dos outros repositórios públicos da Voither. O rótulo da seta é o ponto de entrada chamado (`fetch` quando a chamada é HTTP).
 
 ## Como se trabalha
 
@@ -440,6 +480,50 @@ Em [`docs/decisions/`](docs/decisions):
 
 A arquitetura está em [`docs/architecture.md`](docs/architecture.md).
 
+## Recursos e dados
+
+Onde este Worker guarda dados e o que ele usa da Cloudflare, lido do `wrangler.jsonc`.
+
+```mermaid
+flowchart LR
+  W(["Worker<br/>wdw"])
+  W --- r1[("D1<br/>wdw-control")]
+  W --- r2[("R2<br/>wdw-workspaces")]
+  W --- r3[("KV<br/>CACHE")]
+  W --- r4[("KV<br/>OAUTH_KV")]
+  W --- r5{{"Durable Object<br/>WorkerDeveloperOrchestrator"}}
+  W --- r6{{"Durable Object<br/>WorkerProjectAgent"}}
+  W --- r7{{"Durable Object<br/>SandboxV1"}}
+  W --- r8[/"Workflow<br/>wdw-development"/]
+  W --- r9>"Queue<br/>wdw-jobs"]
+  W --- r10["Workers AI"]
+  W --- r11["Agent Memory"]
+  W --- r12["Browser Rendering"]
+  W --- r13["Worker Loader"]
+  W --- r14["Containers"]
+  W --- r15["Artifacts"]
+  W --- r16["Secrets Store"]
+```
+
+| Recurso | Nome | Binding |
+|---|---|---|
+| D1 | `wdw-control` | `CONTROL` |
+| R2 | `wdw-workspaces` | `WORKSPACES` |
+| KV | `CACHE` | `CACHE` |
+| KV | `OAUTH_KV` | `OAUTH_KV` |
+| Durable Object | `WorkerDeveloperOrchestrator` | `WorkerDeveloperOrchestrator` |
+| Durable Object | `WorkerProjectAgent` | `WorkerProjectAgent` |
+| Durable Object | `SandboxV1` | `SANDBOX` |
+| Workflow | `wdw-development` | `WDW_WORKFLOW` |
+| Queue | `wdw-jobs` | `JOBS` |
+| Workers AI | — | — |
+| Agent Memory | — | — |
+| Browser Rendering | — | — |
+| Worker Loader | — | — |
+| Containers | — | — |
+| Artifacts | — | — |
+| Secrets Store | — | — |
+
 ## Tecnologia
 
 | Camada | Escolha |
@@ -454,6 +538,18 @@ A arquitetura está em [`docs/architecture.md`](docs/architecture.md).
 | Pesquisa | Browser Rendering |
 | Dados | D1, R2, KV, Agent Memory, Secrets Store |
 | Modelos | AI Gateway |
+
+## Comandos
+
+| Comando | O que roda |
+|---|---|
+| `npm run check` | `tsc --noEmit` |
+| `npm run test` | `vitest run` |
+| `npm run validate` | `npm run check && npm run test && wrangler deploy --dry-run --containers-rollout=none` |
+| `npm run deploy` | `wrangler deploy` |
+| `npm run types` | `wrangler types` |
+
+Nesta cópia, os endereços e identificadores do `wrangler.jsonc` são exemplos. Para publicar, é preciso trocar pelos da própria conta Cloudflare.
 
 ## Estrutura do repositório
 
@@ -495,6 +591,12 @@ test/                 testes
 ## Testes
 
 Os testes cobrem o protocolo e o atendimento A2A, as ferramentas do agente no MCP, a entrada, o agente de código em segundo plano, os repositórios e os scripts de git, o histórico da conversa, os identificadores, a memória em arquivos, o catálogo de modelos e a reserva de provedor.
+
+## Sobre esta cópia pública
+
+- **Estado do código:** o da cópia de referência de 08/12/2026.
+- **O que muda em relação à referência:** 6 arquivos, em que endereços e identificadores de implantação foram trocados por exemplos, e a pasta de planos internos, que não vem.
+- **Uso:** público para leitura; todos os direitos reservados. Veja [LICENSE](LICENSE).
 
 ## Autoria
 
